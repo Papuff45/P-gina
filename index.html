@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIDEO STUDIO PRO — Funcional</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#07090e', 800: '#0f172a', 700: '#1e293b', 600: '#334155', 500: '#64748b' },
+                        primary: { 500: '#6366f1', 600: '#4f46e5' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+        * { -webkit-tap-highlight-color: transparent; }
+        .timeline-grid { background-image: linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 30px 100%; }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 h-screen flex flex-col overflow-hidden select-none font-sans">
+
+    <!-- TOP NAVBAR -->
+    <header class="bg-dark-800 border-b border-dark-700 h-12 flex items-center justify-between px-3 flex-shrink-0 z-20">
+        <div class="flex items-center space-x-2">
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-1.5 rounded-lg text-white font-bold text-xs shadow">
+                <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            <span class="font-bold text-sm tracking-wide bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">VIDEO STUDIO PRO</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="app.openExportModal()" class="bg-primary-600 hover:bg-primary-500 px-3 py-1 rounded-lg text-xs font-medium shadow flex items-center space-x-1.5 transition">
+                <i class="fa-solid fa-file-export"></i>
+                <span>Exportar Video Real</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERFACE -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- SIDEBAR / TOOLS -->
+        <aside class="w-full md:w-80 bg-dark-800 border-r border-dark-700 flex flex-col flex-shrink-0 h-48 md:h-auto z-10">
+            <!-- Tabs -->
+            <div class="flex border-b border-dark-700 bg-dark-900 text-[11px] font-medium text-gray-400">
+                <button onclick="app.switchTab('media')" id="tab-btn-media" class="flex-1 py-2 text-center border-b-2 border-indigo-500 text-indigo-400 transition"><i class="fa-solid folder-open block text-sm mb-0.5"></i> Medios</button>
+                <button onclick="app.switchTab('adjust')" id="tab-btn-adjust" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-gray-200 transition"><i class="fa-solid fa-sliders block text-sm mb-0.5"></i> Ajustes</button>
+                <button onclick="app.switchTab('audio')" id="tab-btn-audio" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-gray-200 transition"><i class="fa-solid fa-volume-high block text-sm mb-0.5"></i> Audio</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+                <!-- MEDIA TAB -->
+                <div id="tab-media" class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-gray-300">Archivos Multimedia</span>
+                        <label class="bg-primary-600 hover:bg-primary-500 text-white text-[11px] px-2.5 py-1 rounded cursor-pointer font-medium transition shadow">
+                            <i class="fa-solid fa-plus mr-1"></i> Importar
+                            <input type="file" accept="video/*,audio/*" multiple class="hidden" onchange="app.handleFiles(event)">
+                        </label>
+                    </div>
+                    <div id="media-list" class="space-y-1.5">
+                        <div class="border border-dashed border-dark-600 rounded-lg p-4 text-center text-gray-500 text-[11px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl mb-1 text-gray-600"></i>
+                            <p>Sube archivos MP4 o WebM</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADJUSTMENTS TAB (Real Filters) -->
+                <div id="tab-adjust" class="hidden space-y-3">
+                    <div>
+                        <div class="flex justify-between text-gray-400 mb-1"><span>Brillo</span><span id="val-brightness">100%</span></div>
+                        <input type="range" min="0" max="200" value="100" oninput="app.updateFilter('brightness', this.value)" class="w-full accent-primary-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-gray-400 mb-1"><span>Contraste</span><span id="val-contrast">100%</span></div>
+                        <input type="range" min="0" max="200" value="100" oninput="app.updateFilter('contrast', this.value)" class="w-full accent-primary-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-gray-400 mb-1"><span>Saturación</span><span id="val-saturate">100%</span></div>
+                        <input type="range" min="0" max="200" value="100" oninput="app.updateFilter('saturate', this.value)" class="w-full accent-primary-500">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-gray-400 mb-1"><span>Desenfoque (Blur)</span><span id="val-blur">0px</span></div>
+                        <input type="range" min="0" max="20" value="0" oninput="app.updateFilter('blur', this.value)" class="w-full accent-primary-500">
+                    </div>
+                </div>
+
+                <!-- AUDIO TAB -->
+                <div id="tab-audio" class="hidden space-y-3">
+                    <div class="flex justify-between text-gray-400"><span>Volumen del Reproductor</span><span id="vol-lbl">100%</span></div>
+                    <input type="range" min="0" max="100" value="100" oninput="app.setVolume(this.value)" class="w-full accent-primary-500">
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER VIEWPORT & TIMELINE -->
+        <main class="flex-1 flex flex-col bg-dark-900 overflow-hidden">
+            <!-- Top bar -->
+            <div class="h-10 bg-dark-800 border-b border-dark-700 flex items-center justify-between px-3 text-xs flex-shrink-0">
+                <span class="text-gray-400 font-mono" id="timecode">00:00 / 00:00</span>
+                <span class="text-indigo-400 font-semibold" id="current-file-name">Sin archivo activo</span>
+            </div>
+
+            <!-- Video Player Screen -->
+            <div class="flex-1 flex items-center justify-center p-3 bg-black/60 relative overflow-hidden">
+                <div class="relative bg-black rounded-lg shadow-2xl overflow-hidden border border-dark-700 flex items-center justify-center w-full max-w-[640px] h-[360px]">
+                    <video id="main-video" class="w-full h-full object-contain transition-all" crossorigin="anonymous"></video>
+                    <div id="player-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 bg-dark-800 text-xs p-4 text-center">
+                        <i class="fa-solid fa-film text-3xl mb-2 text-gray-600 animate-pulse"></i>
+                        <p class="font-medium text-gray-300">Importa un video para comenzar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="bg-dark-800 border-t border-dark-700 h-12 flex items-center justify-center space-x-4 flex-shrink-0">
+                <button onclick="app.skipTime(-5)" class="text-gray-300 hover:text-white px-2 py-1"><i class="fa-solid fa-backward-step"></i> -5s</button>
+                <button onclick="app.togglePlay()" id="play-btn" class="w-9 h-9 rounded-full bg-primary-600 hover:bg-primary-500 text-white flex items-center justify-center shadow transition">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <button onclick="app.skipTime(5)" class="text-gray-300 hover:text-white px-2 py-1">+5s <i class="fa-solid fa-forward-step"></i></button>
+            </div>
+
+            <!-- TIMELINE -->
+            <div class="h-36 bg-dark-800 border-t border-dark-700 flex flex-col flex-shrink-0 p-2">
+                <div class="text-[11px] font-semibold text-gray-400 mb-1"><i class="fa-solid fa-timeline mr-1"></i> Línea de Tiempo</div>
+                <div id="timeline-clips" class="flex-1 bg-dark-900 rounded border border-dark-700 p-2 flex items-center space-x-2 overflow-x-auto">
+                    <span class="text-gray-600 text-[11px]">Los clips importados aparecerán aquí</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="export-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-800 border border-dark-700 w-full max-w-sm rounded-xl p-5 space-y-4 text-xs shadow-2xl">
+            <div class="flex justify-between items-center border-b border-dark-700 pb-2">
+                <h3 class="font-bold text-gray-100 text-sm"><i class="fa-solid fa-file-export mr-2 text-indigo-400"></i> Exportar Video Real</h3>
+                <button onclick="app.toggleExportModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <p class="text-gray-400">Genera y descarga un archivo `.webm` real usando el reproductor actual.</p>
+            <button onclick="app.startRealExport()" id="export-btn" class="w-full bg-primary-600 hover:bg-primary-500 py-2.5 rounded font-semibold text-white shadow transition">Grabar y Descargar Video</button>
+        </div>
+    </div>
+
+    <!-- FULL APP LOGIC -->
+    <script>
+        class VideoStudioPro {
+            constructor() {
+                this.mediaItems = [];
+                this.filters = { brightness: 100, contrast: 100, saturate: 100, blur: 0 };
+                this.initVideoListeners();
+            }
+
+            switchTab(tab) {
+                ['media', 'adjust', 'audio'].forEach(t => {
+                    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                    const btn = document.getElementById(`tab-btn-${t}`);
+                    btn.classList.toggle('border-indigo-500', t === tab);
+                    btn.classList.toggle('text-indigo-400', t === tab);
+                    btn.classList.toggle('border-transparent', t !== tab);
+                });
+            }
+
+            handleFiles(e) {
+                const videoEl = document.getElementById('main-video');
+                for (let file of e.target.files) {
+                    const url = URL.createObjectURL(file);
+                    this.mediaItems.push({ name: file.name, url });
+                    
+                    if (!videoEl.src) {
+                        videoEl.src = url;
+                        videoEl.load();
+                        document.getElementById('player-placeholder').classList.add('hidden');
+                        document.getElementById('current-file-name').innerText = file.name;
+                    }
+                }
+                this.renderMediaList();
+            }
+
+            renderMediaList() {
+                const list = document.getElementById('media-list');
+                const timeline = document.getElementById('timeline-clips');
+                
+                list.innerHTML = this.mediaItems.map((m, i) => `
+                    <div onclick="app.selectMedia(${i})" class="bg-dark-700 hover:bg-dark-600 p-2 rounded cursor-pointer text-gray-200 truncate flex items-center justify-between border border-dark-600">
+                        <span class="truncate"><i class="fa-solid fa-file-video text-indigo-400 mr-1.5"></i>${m.name}</span>
+                    </div>
+                `).join('');
+
+                timeline.innerHTML = this.mediaItems.map((m, i) => `
+                    <div onclick="app.selectMedia(${i})" class="bg-primary-600/40 border border-primary-500 rounded px-3 py-1.5 text-indigo-200 cursor-pointer min-w-[120px] truncate text-center font-medium">
+                        ${m.name}
+                    </div>
+                `).join('');
+            }
+
+            selectMedia(index) {
+                const item = this.mediaItems[index];
+                const videoEl = document.getElementById('main-video');
+                videoEl.src = item.url;
+                videoEl.load();
+                document.getElementById('player-placeholder').classList.add('hidden');
+                document.getElementById('current-file-name').innerText = item.name;
+                videoEl.play();
+                document.getElementById('play-btn').innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            }
+
+            togglePlay() {
+                const v = document.getElementById('main-video');
+                if (!v.src) return alert('Importa un video primero.');
+                if (v.paused) {
+                    v.play();
+                    document.getElementById('play-btn').innerHTML = `<i class="fa-solid fa-pause"></i>`;
+                } else {
+                    v.pause();
+                    document.getElementById('play-btn').innerHTML = `<i class="fa-solid fa-play"></i>`;
+                }
+            }
+
+            skipTime(seconds) {
+                const v = document.getElementById('main-video');
+                if (v.src) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + seconds));
+            }
+
+            updateFilter(type, value) {
+                this.filters[type] = value;
+                document.getElementById(`val-${type}`).innerText = value + (type === 'blur' ? 'px' : '%');
+                const v = document.getElementById('main-video');
+                v.style.filter = `brightness(${this.filters.brightness}%) contrast(${this.filters.contrast}%) saturate(${this.filters.saturate}%) blur(${this.filters.blur}px)`;
+            }
+
+            setVolume(val) {
+                document.getElementById('vol-lbl').innerText = val + '%';
+                document.getElementById('main-video').volume = val / 100;
+            }
+
+            initVideoListeners() {
+                const v = document.getElementById('main-video');
+                v.addEventListener('timeupdate', () => {
+                    const cur = this.formatTime(v.currentTime);
+                    const dur = this.formatTime(v.duration || 0);
+                    document.getElementById('timecode').innerText = `${cur} / ${dur}`;
+                });
+            }
+
+            formatTime(secs) {
+                const m = Math.floor(secs / 60);
+                const s = Math.floor(secs % 60);
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            toggleExportModal() {
+                document.getElementById('export-modal').classList.toggle('hidden');
+            }
+
+            startRealExport() {
+                const v = document.getElementById('main-video');
+                if (!v.src) return alert('No hay ningún video cargado para exportar.');
+                
+                alert('Iniciando grabación y exportación real del video... Reproduciendo el video desde el inicio para capturar el flujo.');
+                this.toggleExportModal();
+                v.currentTime = 0;
+                v.play();
+
+                if (!v.captureStream && !v.mozCaptureStream) {
+                    return alert('Tu navegador no soporta la exportación directa de streams de video en este modo, pero la reproducción y los filtros funcionan correctamente.');
+                }
+
+                const stream = v.captureStream ? v.captureStream() : v.mozCaptureStream();
+                const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                let chunks = [];
+
+                recorder.ondataavailable = e => chunks.push(e.data);
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'video_studio_pro_export.webm';
+                    a.click();
+                    alert('¡Video exportado y descargado con éxito!');
+                };
+
+                recorder.start();
+                v.onended = () => recorder.stop();
+            }
+        }
+
+        const app = new VideoStudioPro();
+    </script>
+</body>
+</html>
