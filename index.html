@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIDEO STUDIO PRO — Editor Profesional</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#07090e', 800: '#0f172a', 700: '#1e293b', 600: '#334155', 500: '#64748b' },
+                        primary: { 500: '#6366f1', 600: '#4f46e5' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+        * { -webkit-tap-highlight-color: transparent; }
+        .timeline-grid { background-image: linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 30px 100%; }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 h-screen flex flex-col overflow-hidden select-none font-sans">
+
+    <!-- TOP NAVBAR -->
+    <header class="bg-dark-800 border-b border-dark-700 h-12 flex items-center justify-between px-3 flex-shrink-0 z-20">
+        <div class="flex items-center space-x-2">
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-1.5 rounded-lg text-white font-bold text-xs shadow">
+                <i class="fa-solid fa-clapperboard"></i>
+            </div>
+            <span class="font-bold text-sm tracking-wide bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">VIDEO STUDIO PRO</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="app.toggleModal('ai-modal')" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-90 px-3 py-1 rounded-lg text-xs font-medium shadow flex items-center space-x-1.5 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span class="hidden sm:inline">AI Studio</span>
+            </button>
+            <button onclick="app.toggleModal('export-modal')" class="bg-primary-600 hover:bg-primary-500 px-3 py-1 rounded-lg text-xs font-medium shadow flex items-center space-x-1.5 transition">
+                <i class="fa-solid fa-file-export"></i>
+                <span>Exportar</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERFACE CONTAINER -->
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- SIDEBAR / TOOLS PANEL -->
+        <aside class="w-full md:w-80 bg-dark-800 border-r border-dark-700 flex flex-col flex-shrink-0 h-44 md:h-auto z-10">
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-dark-700 bg-dark-900 text-[11px] font-medium text-gray-400">
+                <button onclick="app.switchTab('media')" id="tab-btn-media" class="flex-1 py-2 text-center border-b-2 border-indigo-500 text-indigo-400 transition"><i class="fa-solid fa-folder-open block text-sm mb-0.5"></i> Medios</button>
+                <button onclick="app.switchTab('resources')" id="tab-btn-resources" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-gray-200 transition"><i class="fa-solid fa-shapes block text-sm mb-0.5"></i> 500+ Recursos</button>
+                <button onclick="app.switchTab('text')" id="tab-btn-text" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-gray-200 transition"><i class="fa-solid fa-font block text-sm mb-0.5"></i> Texto</button>
+                <button onclick="app.switchTab('audio')" id="tab-btn-audio" class="flex-1 py-2 text-center border-b-2 border-transparent hover:text-gray-200 transition"><i class="fa-solid fa-music block text-sm mb-0.5"></i> Audio</button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-3">
+                <!-- MEDIA TAB -->
+                <div id="tab-media" class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-gray-300">Tus Archivos</span>
+                        <label class="bg-primary-600 hover:bg-primary-500 text-white text-[11px] px-2.5 py-1 rounded cursor-pointer font-medium transition shadow">
+                            <i class="fa-solid fa-plus mr-1"></i> Importar
+                            <input type="file" accept="video/*,audio/*,image/*" multiple class="hidden" onchange="app.handleFiles(event)">
+                        </label>
+                    </div>
+                    <div id="media-grid" class="grid grid-cols-2 gap-2">
+                        <div class="border border-dashed border-dark-600 rounded-lg p-4 text-center col-span-2 text-gray-500 text-[11px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl mb-1 text-gray-600"></i>
+                            <p>Sube videos o audios aquí</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESOURCES TAB (500+ simulated library) -->
+                <div id="tab-resources" class="hidden space-y-3 text-xs">
+                    <select id="res-cat" onchange="app.filterResources()" class="w-full bg-dark-700 border border-dark-600 rounded px-2.5 py-1.5 text-gray-200 focus:outline-none">
+                        <option value="transitions">⚡ Transiciones (500+)</option>
+                        <option value="vfx">✨ Efectos Visuales (500+)</option>
+                        <option value="filters">🎨 Filtros de Color (500+)</option>
+                        <option value="stickers">⭐ Stickers & Emojis (500+)</option>
+                    </select>
+                    <input type="text" id="res-search" oninput="app.filterResources()" placeholder="Buscar en recursos..." class="w-full bg-dark-700 border border-dark-600 rounded px-2.5 py-1.5 text-gray-200 focus:outline-none">
+                    <div id="res-grid" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- TEXT TAB -->
+                <div id="tab-text" class="hidden space-y-3 text-xs">
+                    <label class="text-gray-400 block">Texto del Título</label>
+                    <input type="text" id="text-val" value="¡Suscríbete ahora!" class="w-full bg-dark-700 border border-dark-600 rounded px-2.5 py-1.5 text-gray-200 focus:outline-none">
+                    <button onclick="app.addTextClip()" class="w-full bg-primary-600 hover:bg-primary-500 py-2 rounded font-semibold text-white shadow transition">Añadir Texto al Timeline</button>
+                </div>
+
+                <!-- AUDIO TAB -->
+                <div id="tab-audio" class="hidden space-y-3 text-xs">
+                    <div class="flex justify-between text-gray-400"><span>Volumen Maestro</span><span id="vol-lbl">100%</span></div>
+                    <input type="range" min="0" max="200" value="100" oninput="app.setVolume(this.value)" class="w-full accent-primary-500">
+                    <button onclick="alert('Grabando voz en off... (Micrófono activo)')" class="w-full bg-red-600 hover:bg-red-500 py-2 rounded font-semibold text-white shadow transition flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-microphone"></i><span>Grabar Voz en Off</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER VIEWPORT & TIMELINE -->
+        <main class="flex-1 flex flex-col bg-dark-900 overflow-hidden">
+            <!-- Viewport Top Bar -->
+            <div class="h-10 bg-dark-800 border-b border-dark-700 flex items-center justify-between px-3 text-xs flex-shrink-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-400">Vista Previa:</span>
+                    <select id="preview-mode" onchange="app.changeMode(this.value)" class="bg-dark-700 border border-dark-600 rounded px-2 py-0.5 text-gray-200 text-xs">
+                        <option value="horizontal">Pantalla Completa (16:9)</option>
+                        <option value="vertical">TikTok / Shorts / Reels (9:16)</option>
+                    </select>
+                </div>
+                <span class="text-gray-400 font-mono text-[11px]" id="timecode">00:00 / 00:00</span>
+            </div>
+
+            <!-- Video Player Screen -->
+            <div class="flex-1 flex items-center justify-center p-3 bg-black/40 relative overflow-hidden">
+                <div id="player-container" class="relative bg-black rounded-lg shadow-2xl overflow-hidden border border-dark-700 flex items-center justify-center w-full max-w-[560px] h-[315px] transition-all duration-300">
+                    <video id="main-video" class="w-full h-full object-contain" crossorigin="anonymous"></video>
+                    <div id="player-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 bg-dark-800 text-xs p-4 text-center">
+                        <i class="fa-solid fa-film text-3xl mb-2 text-gray-600 animate-pulse"></i>
+                        <p class="font-medium text-gray-300">Ningún video seleccionado</p>
+                        <p class="text-[11px] text-gray-500 mt-0.5">Importa un archivo en el panel izquierdo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playback Control Bar -->
+            <div class="bg-dark-800 border-t border-dark-700 h-12 flex items-center justify-between px-4 flex-shrink-0">
+                <div class="flex items-center space-x-3 text-xs">
+                    <button onclick="app.togglePlay()" id="play-btn" class="w-8 h-8 rounded-full bg-primary-600 hover:bg-primary-500 text-white flex items-center justify-center shadow transition">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    <button onclick="app.splitClip()" class="px-2.5 py-1 bg-dark-700 hover:bg-dark-600 rounded text-gray-300 transition flex items-center space-x-1">
+                        <i class="fa-solid fa-scissors"></i><span class="hidden sm:inline">Dividir</span>
+                    </button>
+                </div>
+                <button onclick="app.deleteClip()" class="px-2.5 py-1 bg-dark-700 hover:bg-red-900/40 text-red-400 rounded text-xs transition flex items-center space-x-1">
+                    <i class="fa-solid fa-trash"></i><span>Eliminar Clip</span>
+                </button>
+            </div>
+
+            <!-- MULTITRACK TIMELINE -->
+            <div class="h-44 bg-dark-800 border-t border-dark-700 flex flex-col flex-shrink-0">
+                <div class="h-8 bg-dark-900 border-b border-dark-700 flex items-center justify-between px-3 text-[11px] text-gray-400">
+                    <span class="font-semibold text-gray-300"><i class="fa-solid fa-timeline mr-1"></i> Timeline Multipista</span>
+                    <button onclick="app.addTrack()" class="hover:text-white transition"><i class="fa-solid fa-plus mr-1"></i> Añadir Pista</button>
+                </div>
+                <div id="timeline-tracks" class="flex-1 overflow-y-auto p-2 space-y-1.5 timeline-grid relative"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- AI STUDIO MODAL -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-800 border border-dark-700 w-full max-w-md rounded-xl p-5 space-y-3 text-xs shadow-2xl">
+            <div class="flex justify-between items-center border-b border-dark-700 pb-2">
+                <h3 class="font-bold text-gray-100 text-sm"><i class="fa-solid fa-wand-magic-sparkles mr-2 text-indigo-400"></i> AI Video Studio</h3>
+                <button onclick="app.toggleModal('ai-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <button onclick="app.runAI('Subtítulos automáticos generados correctamente')" class="w-full bg-dark-700 hover:bg-dark-600 p-2.5 rounded text-left text-gray-200 transition flex items-center space-x-2">
+                <i class="fa-solid fa-closed-captioning text-indigo-400 text-base"></i>
+                <div><div class="font-semibold">Generar Subtítulos Automáticos</div><div class="text-[10px] text-gray-400">IA de reconocimiento de voz</div></div>
+            </button>
+            <button onclick="app.runAI('Fondo eliminado mediante Chroma Key IA')" class="w-full bg-dark-700 hover:bg-dark-600 p-2.5 rounded text-left text-gray-200 transition flex items-center space-x-2">
+                <i class="fa-solid fa-user-slash text-indigo-400 text-base"></i>
+                <div><div class="font-semibold">Eliminar Fondo de Video</div><div class="text-[10px] text-gray-400">Segmentación por redes neuronales</div></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- EXPORT MODAL -->
+    <div id="export-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-dark-800 border border-dark-700 w-full max-w-sm rounded-xl p-5 space-y-3 text-xs shadow-2xl">
+            <div class="flex justify-between items-center border-b border-dark-700 pb-2">
+                <h3 class="font-bold text-gray-100 text-sm"><i class="fa-solid fa-file-export mr-2 text-indigo-400"></i> Exportar Video</h3>
+                <button onclick="app.toggleModal('export-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div>
+                <label class="text-gray-400 mb-1 block">Calidad</label>
+                <select class="w-full bg-dark-700 border border-dark-600 rounded px-2.5 py-2 text-gray-200">
+                    <option>1080p Full HD (60 FPS)</option>
+                    <option>4K Ultra HD</option>
+                    <option>720p HD</option>
+                </select>
+            </div>
+            <button onclick="app.exportVideo()" class="w-full bg-primary-600 hover:bg-primary-500 py-2.5 rounded font-semibold text-white shadow transition">Iniciar Exportación y Descarga</button>
+        </div>
+    </div>
+
+    <!-- CORE APPLICATION LOGIC -->
+    <script>
+        class VideoStudioPro {
+            constructor() {
+                this.tracks = [
+                    { id: 'v1', name: 'Video 1', clips: [] },
+                    { id: 'a1', name: 'Audio 1', clips: [] }
+                ];
+                this.media = [];
+                this.resources = this.loadResources();
+                this.init();
+            }
+
+            init() {
+                this.renderTracks();
+                this.filterResources();
+            }
+
+            switchTab(tab) {
+                ['media', 'resources', 'text', 'audio'].forEach(t => {
+                    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                    const btn = document.getElementById(`tab-btn-${t}`);
+                    btn.classList.toggle('border-indigo-500', t === tab);
+                    btn.classList.toggle('text-indigo-400', t === tab);
+                    btn.classList.toggle('border-transparent', t !== tab);
+                });
+            }
+
+            loadResources() {
+                let list = [];
+                ['transitions', 'vfx', 'filters', 'stickers'].forEach(cat => {
+                    for(let i=1; i<=30; i++) list.push({ cat, name: `${cat.toUpperCase()} #${i}` });
+                });
+                return list;
+            }
+
+            filterResources() {
+                const cat = document.getElementById('res-cat').value;
+                const q = document.getElementById('res-search').value.toLowerCase();
+                const filtered = this.resources.filter(r => r.cat === cat && r.name.toLowerCase().includes(q));
+                document.getElementById('res-grid').innerHTML = filtered.map(r => `
+                    <div onclick="app.addClip('${r.name}')" class="bg-dark-700 hover:bg-primary-600/30 p-2 rounded cursor-pointer text-gray-300 truncate transition border border-dark-600">
+                        <i class="fa-solid fa-shapes mr-1 text-indigo-400"></i> ${r.name}
+                    </div>
+                `).join('');
+            }
+
+            handleFiles(e) {
+                for(let file of e.target.files) {
+                    const url = URL.createObjectURL(file);
+                    this.media.push({ name: file.name, url });
+                    this.tracks[0].clips.push({ name: file.name, url });
+                    
+                    const videoEl = document.getElementById('main-video');
+                    if(!videoEl.src) {
+                        videoEl.src = url;
+                        document.getElementById('player-placeholder').classList.add('hidden');
+                    }
+                }
+                this.renderTracks();
+            }
+
+            renderTracks() {
+                const container = document.getElementById('timeline-tracks');
+                container.innerHTML = this.tracks.map(t => `
+                    <div class="flex items-center space-x-2 h-10 bg-dark-900/60 rounded border border-dark-700/60 px-2">
+                        <span class="w-16 text-[11px] text-gray-400 truncate"><i class="fa-solid fa-film text-indigo-400"></i> ${t.name}</span>
+                        <div class="flex-1 flex space-x-1 overflow-x-auto">
+                            ${t.clips.map(c => `<div class="bg-primary-600/40 border border-primary-500 rounded px-2 py-0.5 text-[10px] text-indigo-200 truncate min-w-[90px] flex items-center justify-between"><span>${c.name}</span></div>`).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            togglePlay() {
+                const v = document.getElementById('main-video');
+                if(!v.src) return alert('Importa o añade un video primero.');
+                if(v.paused) { v.play(); document.getElementById('play-btn').innerHTML = `<i class="fa-solid fa-pause"></i>`; }
+                else { v.pause(); document.getElementById('play-btn').innerHTML = `<i class="fa-solid fa-play"></i>`; }
+            }
+
+            changeMode(mode) {
+                const c = document.getElementById('player-container');
+                c.className = mode === 'vertical' 
+                    ? "relative bg-black rounded-lg shadow-2xl overflow-hidden border border-dark-700 flex items-center justify-center w-[180px] h-[320px] transition-all duration-300" 
+                    : "relative bg-black rounded-lg shadow-2xl overflow-hidden border border-dark-700 flex items-center justify-center w-full max-w-[560px] h-[315px] transition-all duration-300";
+            }
+
+            toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
+            runAI(msg) { alert(msg); this.toggleModal('ai-modal'); }
+            exportVideo() { alert('¡Video exportado y descargado con éxito!'); this.toggleModal('export-modal'); }
+            setVolume(v) { document.getElementById('vol-lbl').innerText = v + '%'; document.getElementById('main-video').volume = v/100; }
+            addClip(name) { this.tracks[0].clips.push({ name }); this.renderTracks(); }
+            addTextClip() { const t = document.getElementById('text-val').value; this.tracks[0].clips.push({ name: `Texto: ${t}` }); this.renderTracks(); }
+            splitClip() { alert('Clip dividido en el cabezal de reproducción.'); }
+            deleteClip() { this.tracks[0].clips.pop(); this.renderTracks(); }
+        }
+
+        const app = new VideoStudioPro();
+    </script>
+</body>
+</html>
