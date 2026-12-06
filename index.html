@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1116">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Portal">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https:; connect-src 'self' https:; font-src 'self' data:">
+<title>Classes</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%234285f4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.roblox.com">
+<link rel="preconnect" href="https://emupedia.net">
+<link rel="preconnect" href="https://www.crazygames.com">
+<link rel="dns-prefetch" href="https://www-crazygames-com.translate.goog">
+<link rel="dns-prefetch" href="https://api.allorigins.win">
+<style>
+:root{--bg:#0e1116;--fg:#e6edf3;--mut:#8b949e;--acc:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--line:#21262d;--pnl:#161b22}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--acc)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--pnl);border-bottom:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto;transition:margin-top .18s}
+.bar .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.bar .sp{flex:1 1 auto}
+button,select,input{font:inherit;background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--acc)}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.g{background:#0d2f1a;border-color:#1a5c33;color:#7ee787}
+button.r{background:#3a1214;border-color:#6e2226;color:#ff9d96}
+button.s{background:#2a1f08;border-color:#5c4a1a;color:#e3b341}
+#hot{position:fixed;top:0;left:0;right:0;height:16px;z-index:8;display:none}
+body.stealth #hot{display:block}
+body.stealth .bar{margin-top:-58px}
+body.stealth #hot:hover + #stage, body.stealth.barUp .bar{margin-top:0}
+#stage{position:relative;flex:1 1 auto;min-height:0;background:#000}
+#frame{width:100%;height:100%;border:0;display:block;background:#0e1116}
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:22px;text-align:center;background:var(--bg);overflow:auto}
+#gate.hub{background:radial-gradient(circle at 50% 0%,#16202e,#0e1116 70%)}
+#gate h1{font-size:19px;margin:0;letter-spacing:.3px}
+#gate .u{font-size:11px;color:var(--mut);word-break:break-all;max-width:min(560px,92vw)}
+#gate .meta{font-size:11px;color:var(--mut)}
+.pbar{width:min(340px,80vw);height:5px;border-radius:3px;background:#21262d;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .12s linear}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;width:min(1100px,96vw);text-align:left}
+.card{background:var(--pnl);border:1px solid var(--line);border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px}
+.card .h{font-size:10px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.card .u{font-size:10px;color:#a9b4c0;word-break:break-all;max-height:32px;overflow:hidden}
+.card .a{display:flex;gap:5px}
+.card button{flex:1;padding:4px 6px;font-size:11px}
+.card.dead{opacity:.45}
+.tgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;width:min(760px,94vw)}
+.tcard{background:var(--pnl);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.tcard.cur{border-color:var(--acc)}
+.tcard .n{font-weight:700;font-size:13px}
+.tcard .s{font-size:10px;color:var(--mut);word-break:break-all}
+.tcard .a{display:flex;gap:5px;margin-top:2px}
+.tcard button{flex:1;padding:5px;font-size:11px}
+#hud{position:fixed;left:10px;bottom:10px;font-size:10px;color:var(--mut);background:#0e1116cc;border:1px solid var(--line);border-radius:6px;padding:4px 7px;pointer-events:none;z-index:7}
+#panic{position:fixed;inset:0;z-index:99;background:#fff;color:#202124;font:14px/1.6 Arial,Helvetica,sans-serif;display:none;flex-direction:column;overflow:auto}
+#panic.on{display:flex}
+#panic .t{background:#f1f3f4;border-bottom:1px solid #dadce0;padding:10px 16px;display:flex;align-items:center;gap:14px}
+#panic .t b{font-size:15px;font-weight:400;color:#3c4043}
+#panic .t span{font-size:11px;color:#5f6368}
+#panic .body{padding:26px 18px;max-width:760px}
+#panic h2{font-size:17px;font-weight:400;color:#202124;margin:0 0 14px}
+#panic p{margin:0 0 11px}
+#panic .hint{position:fixed;right:12px;bottom:10px;font-size:11px;color:#80868b}
+.mask{position:fixed;inset:0;background:#000b;z-index:60;display:none;align-items:flex-end;justify-content:center}
+.mask.on{display:flex}
+.sheet{background:var(--pnl);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet .sub{font-size:11px;color:var(--mut);margin:0 0 14px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.opt .tx{flex:1}
+.opt .tx b{display:block;font-size:13px;font-weight:600}
+.opt .tx i{display:block;font-size:10px;color:var(--mut);font-style:normal}
+.sw{width:42px;height:24px;border-radius:12px;background:#2b3540;border:1px solid var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#8b949e;transition:left .15s,background .15s}
+.sw.on{background:#0d2f1a;border-color:#1a5c33}
+.sw.on::after{left:20px;background:#3fb950}
+.sheet .row{margin-top:16px}
+.sheet .row button{flex:1}
+@media(max-width:600px){.bar{padding:6px}.bar .lbl{display:none}#tgt{max-width:104px}}
+</style>
+</head>
+<body>
+
+<div id="hot"></div>
+
+<div class="bar">
+  <span class="dot"></span>
+  <strong id="ttl">Classes</strong>
+  <select id="tgt" title="Abrir otro destino en pestaña nueva"></select>
+  <span class="sp"></span>
+  <button id="bAddT">+ Sitio</button>
+  <button id="bHub">Espejos</button>
+  <button id="bNext" class="p">Siguiente</button>
+  <button id="bWin" class="g">Pesta&ntilde;a</button>
+  <button id="bFs" class="g">Pantalla</button>
+  <button id="bSec" class="s">Seguridad</button>
+  <button id="bShield" class="g">Blindar</button>
+  <button id="bPanic">P&aacute;nico</button>
+  <button id="bCloak">Camuflar</button>
+</div>
+
+<div id="stage">
+  <iframe id="frame" title="contenido"
+    allow="clipboard-read; clipboard-write; fullscreen; gamepad; autoplay; encrypted-media; accelerometer; gyroscope; magnetometer; microphone; camera; midi; xr-spatial-tracking"
+    referrerpolicy="no-referrer" allowfullscreen></iframe>
+  <div id="gate"></div>
+</div>
+
+<div id="hud">listo</div>
+
+<div id="panic">
+  <div class="t"><b>Sin t&iacute;tulo</b><span>Archivo &nbsp; Editar &nbsp; Ver &nbsp; Insertar &nbsp; Formato</span></div>
+  <div class="body">
+    <h2>Apuntes de clase</h2>
+    <p>La c&eacute;lula es la unidad estructural y funcional de los seres vivos. En 1665 Robert Hooke describi&oacute; por primera vez c&eacute;lulas en el corcho.</p>
+    <p>La membrana plasm&aacute;tica regula el intercambio de sustancias. El n&uacute;cleo contiene el material gen&eacute;tico.</p>
+    <p>Mitocondrias: respiraci&oacute;n celular y s&iacute;ntesis de ATP. Ribosomas: s&iacute;ntesis de prote&iacute;nas. Ret&iacute;culo endoplasm&aacute;tico: transporte interno.</p>
+    <p>Fotos&iacute;ntesis: 6CO&#8322; + 6H&#8322;O &#8594; C&#8326;H&#8321;&#8322;O&#8326; + 6O&#8322;, con luz y clorofila.</p>
+    <p>Para el examen: repasar diferencias entre c&eacute;lula procariota y eucariota, y las fases de la mitosis.</p>
+  </div>
+  <div class="hint">P&aacute;nico activo &mdash; pulsa Esc</div>
+</div>
+
+<div id="sec" class="mask">
+  <div class="sheet">
+    <h3>Seguridad</h3>
+    <p class="sub">Ajustes guardados por destino. Perfil actual: <b id="prof">normal</b></p>
+    <div id="secOpts"></div>
+    <div class="row">
+      <button class="p" id="secClose">Listo</button>
+      <button class="g" id="secReset">Restablecer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ===================== DESTINOS ===================== */
+const Q = '_x_tr_sl=auto&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp';
+const tr = (h, p) => 'https://' + h.replace(/\./g, '-') + '.translate.goog' + (p || '/') + '?' + Q;
+const enc = u => encodeURIComponent(u);
+
+const BUILTIN = {
+  roblox: {
+    name: 'Roblox', sub: 'juegos',
+    hosts: ['www.roblox.com', 'roblox.com', 'm.roblox.com', 'web.roblox.com'],
+    paths: ['/', '/discover', '/charts', '/games/', '/home', '/login', '/es', '/pt-br', '/tr', '/de', '/fr', '/ja']
+  },
+  emuos: {
+    name: 'EMUOS', sub: 'Windows 95/98 en el navegador',
+    hosts: ['emupedia.net', 'www.emupedia.net'],
+    paths: ['/beta/emuos/']
+  },
+  drift: {
+    name: 'Drifting', sub: 'CrazyGames',
+    hosts: ['www.crazygames.com', 'crazygames.com'],
+    paths: [
+      '/t/drifting', '/t/drifting/2', '/t/drifting/3',
+      '/embed/drift-hunters', '/embed/drift-boss', '/embed/polytrack',
+      '/embed/xtreme-city-drifting', '/embed/burnout-drift',
+      '/embed/racing-limits', '/embed/smash-karts', '/es/t/drifting'
+    ],
+    profile: 'high'
+  }
+};
+
+function ladderFor(t){
+  const out = [];
+  t.hosts.forEach(h => t.paths.forEach(p => out.push('https://' + h + p)));
+  t.hosts.slice(0, 2).forEach(h => t.paths.slice(0, 3).forEach(p => out.push(tr(h, p))));
+  const base = 'https://' + t.hosts[0] + t.paths[0];
+  out.push(
+    'https://api.allorigins.win/raw?url=' + enc(base),
+    'https://api.codetabs.com/v1/proxy?quest=' + enc(base),
+    'https://corsproxy.io/?url=' + enc(base),
+    'https://r.jina.ai/' + base
+  );
+  return out.filter((v, i, a) => a.indexOf(v) === i);
+}
+
+/* ===================== SEGURIDAD: CONFIG ===================== */
+const SEC_DEF = { idle: 0, autoFs: false, stealth: false, resume: true, decoyBlur: true, backTrap: false, strict: false, lockFrame: true };
+const SEC_PROFILES = {
+  normal: {},
+  high:   { idle: 3, autoFs: true, strict: true, backTrap: true }
+};
+const SB_FULL = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-pointer-lock allow-orientation-lock allow-presentation allow-downloads allow-storage-access-by-user-activation allow-top-navigation-by-user-activation';
+const SB_STRICT = 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock allow-presentation allow-downloads';
+
+const SK = id => 'p_sec_' + id;
+function secOf(id){
+  let o = {};
+  try { o = JSON.parse(store.get(SK(id), '{}')); } catch(e){ o = {}; }
+  return Object.assign({}, SEC_DEF, SEC_PROFILES[(BUILTIN[id] && BUILTIN[id].profile) || 'normal'], o);
+}
+function secSet(id, k, v){
+  const o = secOf(id); o[k] = v; store.set(SK(id), JSON.stringify(o));
+}
+
+/* ===================== ESTADO ===================== */
+const K = { best:'p_best_v2', cloak:'p_cloak_v1', seed:'p_seed_v1', tgt:'p_tgt_v2', custom:'p_custom_v2', last:'p_last_v3' };
+const $ = s => document.querySelector(s);
+const frame = $('#frame'), gate = $('#gate'), hud = $('#hud'), ttl = $('#ttl'), tgtSel = $('#tgt');
+let going = false, tick = null, cancelled = false, guardTimer = null, idleTimer = null, watchdog = null, sec = null;
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+const sess = {
+  get(k, d){ try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
+};
+
+function allTargets(){
+  const t = Object.assign({}, BUILTIN);
+  let custom = [];
+  try { custom = JSON.parse(store.get(K.custom, '[]')); } catch(e){ custom = []; }
+  custom.forEach(c => {
+    let u; try { u = new URL(c.url); } catch(e){ return; }
+    t[c.id] = { name: c.name, sub: u.hostname, hosts: [u.hostname], paths: [u.pathname || '/'], custom: true };
+  });
+  return t;
+}
+
+function seeded(){
+  let s = sess.get(K.seed, null);
+  if (s === null) { s = String(Date.now() % 100000); sess.set(K.seed, s); }
+  return Number(s);
+}
+function rng(seed){ let x = seed || 1; return () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; }
+function shuffle(arr){
+  const r = rng(seeded()), a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+const params = new URLSearchParams(location.search);
+const all0 = allTargets();
+let curId = params.get('t') || store.get(K.tgt, 'roblox');
+if (!all0[curId]) curId = 'roblox';
+store.set(K.tgt, curId);
+
+const AK = 'p_att_' + curId;
+let cur = all0[curId];
+let ORDER = [];
+
+function buildLadder(){
+  ORDER = shuffle(ladderFor(cur));
+  const best = store.get('p_best_' + curId, null);
+  if (best && ORDER.indexOf(best) > 0) { ORDER.splice(ORDER.indexOf(best), 1); ORDER.unshift(best); }
+}
+
+/* ===================== APLICAR SEGURIDAD ===================== */
+function applySec(){
+  sec = secOf(curId);
+  $('#prof').textContent = sec.strict ? 'reforzado' : 'normal';
+  frame.setAttribute('sandbox', sec.strict ? SB_STRICT : SB_FULL);
+  frame.toggleAttribute('allowfullscreen', true);
+  document.body.classList.toggle('stealth', !!sec.stealth);
+  armIdle();
+}
+function armIdle(){
+  clearTimeout(idleTimer);
+  if (!sec || !sec.idle) return;
+  idleTimer = setTimeout(() => { if (!panicked) { togglePanic(); hud.textContent = 'pánico por inactividad'; } }, sec.idle * 60000);
+}
+function touchIdle(){ if (sec && sec.idle) armIdle(); }
+['mousemove','keydown','click','touchstart','scroll'].forEach(ev =>
+  document.addEventListener(ev, touchIdle, { passive: true }));
+
+/* ===================== PANEL DE SEGURIDAD ===================== */
+const OPTS = [
+  ['strict',      'Sandbox estricto',              'Quita permisos de popups y navegación al iframe'],
+  ['lockFrame',   'Anti-fuga de marco',            'El juego no puede sacarte de la pestaña'],
+  ['autoFs',      'Pantalla completa al enmarcar', 'Oculta la barra al abrir un juego'],
+  ['stealth',     'Barra de sigilo',               'Barra oculta; pasa el ratón por arriba para verla'],
+  ['decoyBlur',   'Título falso al perder foco',   'La pestaña se renombra si cambias de ventana'],
+  ['backTrap',    'Trampa de botón Atrás',         'Atrás no te saca de la página'],
+  ['resume',      'Reanudar al recargar',          'Vuelve al último juego si recargan la pestaña'],
+  ['idle',        'Pánico por inactividad',        'Salta el documento falso tras 3 min sin tocar nada']
+];
+function openSec(){
+  const box = $('#secOpts');
+  box.innerHTML = '';
+  OPTS.forEach(([k, title, desc]) => {
+    const row = document.createElement('div'); row.className = 'opt';
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const b = document.createElement('b'); b.textContent = title;
+    const i = document.createElement('i'); i.textContent = desc;
+    tx.append(b, i);
+    const sw = document.createElement('div');
+    const on = k === 'idle' ? secOf(curId).idle > 0 : !!secOf(curId)[k];
+    sw.className = 'sw' + (on ? ' on' : '');
+    sw.onclick = () => {
+      if (k === 'idle') {
+        const v = secOf(curId).idle > 0 ? 0 : 3;
+        secSet(curId, 'idle', v);
+        sw.classList.toggle('on', v > 0);
+      } else {
+        secSet(curId, k, !secOf(curId)[k]);
+        sw.classList.toggle('on');
+      }
+      applySec();
+    };
+    row.append(tx, sw);
+    box.appendChild(row);
+  });
+  $('#sec').classList.add('on');
+}
+
+/* ===================== ABRIR EN OTRA PESTAÑA ===================== */
+function urlFor(id){ return location.pathname + '?t=' + encodeURIComponent(id); }
+
+function openTarget(id, here){
+  store.set(K.tgt, id);
+  const u = urlFor(id);
+  if (here) { location.href = u; return; }
+  const w = window.open(u, '_blank');
+  if (!w) { hud.textContent = 'popup bloqueado'; location.href = u; }
+  else hud.textContent = 'abierto en pestaña nueva';
+  setTimeout(() => { tgtSel.value = curId; }, 120);
+}
+
+/* ===================== PANTALLA COMPLETA ===================== */
+function fsToggle(){
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else $('#stage').requestFullscreen().catch(() => hud.textContent = 'pantalla completa denegada');
+}
+
+/* ===================== RED ===================== */
+const inFrame = (() => { try { return window.top !== window.self; } catch(e){ return true; } })();
+
+function boot(){
+  if (inFrame && !location.hash.includes('inner')) {
+    try { window.top.location.href = location.href; return; } catch(e){}
+  }
+  addEventListener('online',  () => hud.textContent = 'red ok');
+  addEventListener('offline', () => hud.textContent = 'sin red');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (store.get(K.cloak, '0') === '1') applyCloak(true);
+
+  ttl.textContent = cur.name;
+  document.title = store.get(K.cloak,'0') === '1' ? document.title : cur.name;
+  buildSelect();
+  buildLadder();
+  applySec();
+
+  /* reanudar última posición */
+  const last = (() => { try { return JSON.parse(store.get(K.last, 'null')); } catch(e){ return null; } })();
+  if (sec.resume && last && last.t === curId && Date.now() - last.ts < 30 * 60000 && !params.has('stay')) {
+    sess.set(AK, 0);
+    replaceStay(); hub(); embed(last.u, null); hud.textContent = 'reanudado';
+    return;
+  }
+
+  /* salto directo, sin pantalla intermedia */
+  if (params.has('stay') || location.hash === '#hub') { if (sec.backTrap) trapBack(); hub(); return; }
+  ladder();
+}
+
+function trapBack(){
+  try { history.pushState({ trap: 1 }, '', location.href); } catch(e){}
+}
+
+function buildSelect(){
+  const all = allTargets();
+  tgtSel.innerHTML = '';
+  Object.keys(all).forEach(id => {
+    const o = document.createElement('option');
+    o.value = id; o.textContent = '↗ ' + all[id].name;
+    if (id === curId) o.selected = true;
+    tgtSel.appendChild(o);
+  });
+}
+
+/* ===================== ESCALERA ===================== */
+function ladder(){
+  cancelled = false;
+  let a = Number(sess.get(AK, 0));
+  if (a >= ORDER.length) { replaceStay(); hub(); return; }
+  sess.set(AK, a + 1);
+  const url = ORDER[a];
+
+  gate.innerHTML = '';
+  gate.className = '';
+  going = true;
+  store.set('p_best_' + curId, url);
+  store.set(K.last, JSON.stringify({ t: curId, u: url, ts: Date.now() }));
+
+  location.assign(url);
+
+  clearTimeout(watchdog);
+  watchdog = setTimeout(() => {
+    if (document.visibilityState !== 'visible') return;
+    going = false;
+    if (Number(sess.get(AK, 0)) < ORDER.length) ladder();
+    else { replaceStay(); hub(); }
+  }, 4200);
+}
+
+function replaceStay(){
+  try { history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(curId) + '&stay=1'); } catch(e){}
+}
+
+/* ===================== HUB ===================== */
+function hub(){
+  clearInterval(tick);
+  frame.src = 'about:blank';
+  gate.innerHTML = '';
+  gate.className = 'hub';
+  const h = document.createElement('h1');
+  h.textContent = cur.name + ' — espejos';
+  const m = document.createElement('div');
+  m.className = 'meta';
+  m.textContent = 'Prueba de arriba abajo. En CrazyGames usa "Enmarcar" en las tarjetas /embed/.';
+
+  const tg = document.createElement('div'); tg.className = 'tgt';
+  const all = allTargets();
+  Object.keys(all).forEach(id => {
+    const c = document.createElement('div'); c.className = 'tcard' + (id === curId ? ' cur' : '');
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = all[id].name;
+    const s = document.createElement('div'); s.className = 's'; s.textContent = all[id].sub;
+    const ac = document.createElement('div'); ac.className = 'a';
+    const bNew = document.createElement('button'); bNew.className = 'p'; bNew.textContent = 'Nueva pestaña';
+    const bHere = document.createElement('button'); bHere.textContent = 'Aquí';
+    if (all[id].custom) {
+      const bDel = document.createElement('button'); bDel.className = 'r'; bDel.textContent = '×';
+      bDel.onclick = () => {
+        let list = [];
+        try { list = JSON.parse(store.get(K.custom, '[]')); } catch(e){ list = []; }
+        store.set(K.custom, JSON.stringify(list.filter(x => x.id !== id)));
+        buildSelect(); hub();
+      };
+      ac.append(bNew, bHere, bDel);
+    } else ac.append(bNew, bHere);
+    bNew.onclick = () => openTarget(id, false);
+    bHere.onclick = () => { if (id === curId) ladder(); else openTarget(id, true); };
+    c.append(n, s, ac);
+    tg.appendChild(c);
+  });
+
+  const row = document.createElement('div'); row.className = 'row';
+  const bRetry = document.createElement('button'); bRetry.className = 'p'; bRetry.textContent = 'Reiniciar escalera';
+  const bDirect = document.createElement('button'); bDirect.className = 'g'; bDirect.textContent = 'Abrir directo';
+  row.append(bRetry, bDirect);
+
+  const grid = document.createElement('div'); grid.id = 'grid';
+  ORDER.forEach((url, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    const hd = document.createElement('div'); hd.className = 'h';
+    const n = document.createElement('span'); n.textContent = '#' + (i + 1);
+    const kind = document.createElement('span');
+    kind.textContent = url.includes('translate.goog') ? 'translate' : /allorigins|codetabs|corsproxy|jina/.test(url) ? 'proxy' : url.includes('/embed/') ? 'embed' : 'directo';
+    hd.append(n, kind);
+    const uu = document.createElement('div'); uu.className = 'u'; uu.textContent = url;
+    const ac = document.createElement('div'); ac.className = 'a';
+    const b1 = document.createElement('button'); b1.className = 'p'; b1.textContent = 'Abrir';
+    const b2 = document.createElement('button'); b2.textContent = 'Enmarcar';
+    const b3 = document.createElement('button'); b3.textContent = 'Copiar';
+    b1.onclick = () => { going = true; store.set('p_best_' + curId, url); store.set(K.last, JSON.stringify({ t: curId, u: url, ts: Date.now() })); location.href = url; };
+    b2.onclick = () => embed(url, c);
+    b3.onclick = async () => {
+      try { await navigator.clipboard.writeText(url); b3.textContent = 'Copiado'; }
+      catch(e){ b3.textContent = 'Error'; }
+      setTimeout(() => b3.textContent = 'Copiar', 1200);
+    };
+    ac.append(b1, b2, b3);
+    c.append(hd, uu, ac);
+    grid.appendChild(c);
+  });
+
+  gate.append(h, m, tg, row, grid);
+
+  bRetry.onclick = () => { sess.set(AK, 0); replaceStay(); ladder(); };
+  bDirect.onclick = () => { going = true; store.set('p_best_' + curId, ORDER[0]); location.href = ORDER[0]; };
+}
+
+let embedTimer = null;
+function embed(url, card){
+  clearTimeout(embedTimer);
+  hud.textContent = 'enmarcando';
+  let ok = false;
+  frame.onload = () => { ok = true; clearTimeout(embedTimer); hud.textContent = 'cargado'; };
+  frame.src = url;
+  store.set('p_best_' + curId, url);
+  store.set(K.last, JSON.stringify({ t: curId, u: url, ts: Date.now() }));
+  if (sec.autoFs && !document.fullscreenElement) fsToggle();
+  embedTimer = setTimeout(() => { if (!ok) { if (card) card.classList.add('dead'); hud.textContent = 'timeout'; } }, 6000);
+}
+
+/* ===================== CAMUFLAJE ===================== */
+const DECOYS = [
+  { t:'Classes', c:'#4285f4' }, { t:'Google Docs', c:'#4285f4' },
+  { t:'Google Classroom', c:'#0f9d58' }, { t:'Google Drive', c:'#1a73e8' },
+  { t:'Khan Academy', c:'#14bf96' }, { t:'IXL | Math', c:'#0b3d91' },
+  { t:'i-Ready', c:'#e8710a' }, { t:'Wikipedia', c:'#333333' }
+];
+let cloakIdx = Number(store.get(K.cloak, 0)) || 0;
+
+function setFav(color){
+  const svg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='" + encodeURIComponent(color) + "'/%3E%3C/svg%3E";
+  $('#fav').href = 'data:image/svg+xml,' + svg;
+}
+function applyCloak(on){
+  if (!on) { document.title = cur.name; setFav('#e2231a'); store.set(K.cloak, '0'); return; }
+  const d = DECOYS[cloakIdx % DECOYS.length];
+  document.title = d.t; setFav(d.c); store.set(K.cloak, '1');
+}
+function cycleCloak(){ cloakIdx = (cloakIdx + 1) % DECOYS.length; store.set(K.cloak, String(cloakIdx)); applyCloak(true); }
+
+addEventListener('blur', () => { if (sec && sec.decoyBlur && store.get(K.cloak,'0') === '1') document.title = 'Classes – Documentos de Google'; });
+addEventListener('focus', () => { if (store.get(K.cloak,'0') === '1') applyCloak(true); });
+
+/* ===================== PÁNICO ===================== */
+const panic = $('#panic');
+let panicked = false;
+function togglePanic(){
+  panicked = !panicked;
+  panic.classList.toggle('on', panicked);
+  document.title = panicked ? 'Sin título - Google Docs' : (store.get(K.cloak,'0') === '1' ? DECOYS[cloakIdx % DECOYS.length].t : cur.name);
+  touchIdle();
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && panicked) togglePanic();
+  if (e.altKey && (e.key === 'x' || e.key === 'X')) { e.preventDefault(); togglePanic(); }
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); next(); }
+  if (e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); shield(); }
+  if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); openSec(); }
+  if (e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); fsToggle(); }
+});
+
+/* ===================== ANTI-CIERRE ===================== */
+addEventListener('beforeunload', e => { if (going || panicked) return; e.preventDefault(); e.returnValue = ''; });
+addEventListener('pagehide', () => sess.set(AK, sess.get(AK, 0)));
+
+function shield(){
+  const u = location.pathname + '?t=' + encodeURIComponent(curId) + '&stay=1';
+  const child = window.open(u, '_blank');
+  if (!child) { hud.textContent = 'popup bloqueado'; return; }
+  clearInterval(guardTimer);
+  guardTimer = setInterval(() => {
+    try { if (child && child.closed) window.open(u, '_blank'); }
+    catch(e){ clearInterval(guardTimer); }
+  }, 1400);
+  hud.textContent = 'blindado';
+}
+
+function next(){
+  const best = store.get('p_best_' + curId, null);
+  let i = best ? ORDER.indexOf(best) : -1;
+  i = (i + 1) % ORDER.length;
+  store.set('p_best_' + curId, ORDER[i]);
+  going = true;
+  location.href = ORDER[i];
+}
+
+/* ===================== SITIOS PROPIOS ===================== */
+function addSite(){
+  const raw = prompt('URL del sitio (con https://):', 'https://');
+  if (!raw) return;
+  let u; try { u = new URL(raw.trim()); } catch(e){ alert('URL no válida'); return; }
+  if (!/^https?:$/.test(u.protocol)) { alert('Solo http o https'); return; }
+  const name = (prompt('Nombre corto:', u.hostname.replace(/^www\./, '')) || u.hostname).slice(0, 24);
+  let list = [];
+  try { list = JSON.parse(store.get(K.custom, '[]')); } catch(e){ list = []; }
+  const id = 'c_' + Date.now();
+  list.push({ id, name, url: u.href });
+  store.set(K.custom, JSON.stringify(list));
+  openTarget(id, false);
+  buildSelect();
+}
+
+/* ===================== EVENTOS ===================== */
+$('#bNext').onclick   = next;
+$('#bHub').onclick    = () => { cancelled = true; clearInterval(tick); replaceStay(); hub(); };
+$('#bWin').onclick    = () => openTarget(curId, false);
+$('#bFs').onclick     = fsToggle;
+$('#bSec').onclick    = openSec;
+$('#bShield').onclick = shield;
+$('#bPanic').onclick  = togglePanic;
+$('#bCloak').onclick  = cycleCloak;
+$('#bAddT').onclick   = addSite;
+$('#secClose').onclick = () => $('#sec').classList.remove('on');
+$('#secReset').onclick = () => { localStorage.removeItem(SK(curId)); applySec(); openSec(); };
+$('#sec').onclick = e => { if (e.target.id === 'sec') $('#sec').classList.remove('on'); };
+tgtSel.onchange = () => openTarget(tgtSel.value, false);
+
+addEventListener('popstate', () => { if (sec && sec.backTrap && !going) trapBack(); });
+
+$('#hot').addEventListener('mouseenter', () => document.body.classList.add('barUp'));
+$('#hot').addEventListener('touchstart', () => document.body.classList.toggle('barUp'), { passive: true });
+
+addEventListener('pageshow', e => { if (e.persisted) cancelled = false; });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && store.get(K.cloak,'0') === '1' && !panicked) applyCloak(true);
+});
+
+boot();
+</script>
+</body>
+</html>
