@@ -1,0 +1,8 @@
+<key>UIFileSharingEnabled</key><true/>
+<key>LSSupportsOpeningDocumentsInPlace</key><true/>
+<key>UISupportsDocumentBrowser</key><true/>
+<key>CFBundleDisplayName</key><string>FF Tools</string>
+<key>UIApplicationSceneManifest</key>
+<dict>
+  <key>UIApplicationSupportsMultipleScenes</key><false/>
+</dict>
