@@ -1,0 +1,12 @@
+{
+  "id": "aim-v3",
+  "name": "Aim assist v3",
+  "author": "team 5013",
+  "version": "1.0.2",
+  "category": "aim",
+  "summary": "Suavizado de apuntado + lock de cabeza",
+  "files": [
+    { "src": "config/AimCfg.dat", "dst": "Config/AimCfg.dat" },
+    { "src": "config/Sens.dat",   "dst": "Config/Sens.dat" }
+  ]
+}
